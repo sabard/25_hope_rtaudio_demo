@@ -5,7 +5,6 @@ config:
   source_init_ticks: 2
 
   # user-defined config
-  # TODO merge with sink args
   sampling_rate: 48000
 
 signals:
@@ -15,21 +14,10 @@ signals:
     history: 200
     max_packets_per_tick: 100
 
-  # midi_sliders_out:
-  #   shape: 4
-  #   dtype: int32
-  #   history: 200
-  #   max_packets_per_tick: 100
-
-
   sine_wave:
     shape: (960, )
     dtype: int16
     history: 200
-    # shape: (8820, )
-    # dtype: int16
-    # history: 1000
-
 
 modules:
   midi_cap:  # TODO increase max_packets_per_tick and make this async
@@ -48,28 +36,11 @@ modules:
     out:
       - midi_out
 
-  # midi_sliders_cap: 
-  #   language: python
-  #   in:
-  #     name: midi_in
-  #     # async: True
-  #     args:
-  #       type: midi
-  #       midi_device: 3
-  #     schema:
-  #       max_packets_per_tick: 100
-  #       data:
-  #         dtype: int32
-  #         size: 4
-  #   out:
-  #     - midi_sliders_out
-
   sine_gen:
     language: python
     constructor: true
     numba: false
     in:
-      # - midi_sliders_out
       - midi_out
     out:
       - sine_wave
