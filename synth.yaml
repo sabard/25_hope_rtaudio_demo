@@ -1,7 +1,7 @@
 # Output a sine wave over line out
 
 config:
-  tick_len: 10000
+  tick_len: 9990
   source_init_ticks: 2
 
   # user-defined config
@@ -20,16 +20,31 @@ signals:
     history: 200
 
 modules:
-  midi_cap:  # TODO increase max_packets_per_tick and make this async
+  # midi_cap: 
+  #   language: python
+  #   in:
+  #     name: midi_in
+  #     # async: True
+  #     args:
+  #       type: midi
+  #       midi_device: 5
+  #     schema:
+  #       max_packets_per_tick: 100
+  #       data:
+  #         dtype: int32
+  #         size: 4
+  #   out:
+  #     - midi_out
+
+  keyboard_cap: 
     language: python
     in:
-      name: midi_in
-      # async: True
+      name: keyboard_in
+      async: True
       args:
-        type: midi
-        midi_device: 5
+        type: keyboard
       schema:
-        max_packets_per_tick: 100
+        max_packets_per_tick: 10
         data:
           dtype: int32
           size: 4

@@ -1,5 +1,7 @@
+import copy
 import scipy
 import numpy as np
+from scipy import signal
 
 # sampling_rate = 48000  # TODO make this available from config
 sampling_rate = {{config["config"]["sampling_rate"]}}
@@ -15,6 +17,10 @@ zeros = np.zeros(sig_len)
 stereo_out = (True, False)  # left/right
 
 keys_pressed = {}
+
+# keyboard version
+keyboard = True
+keys_pressed_time = {}
 
 amplitude = 1000
 
@@ -52,7 +58,6 @@ class Synth():
 
         self.wave = new_wave
 
-
 unison = 13
 detune = 0.6
 synth = Synth(signal_func, unison, detune)
@@ -60,3 +65,29 @@ synth = Synth(signal_func, unison, detune)
 reset_synth = False
 
 tmp = synth.wave(zeros)
+
+# lowpass filter
+low_pass_min = 60
+low_pass_max = 5000
+low_filter_params_list = []
+for i in range(128):
+    lp_val = (low_pass_max - low_pass_min) * (i / 127.0) + low_pass_min
+    low_filter_params_list.append(
+        signal.butter(3, lp_val, "low", fs=sampling_rate)
+    )
+low_filter_params = low_filter_params_list[64]
+low_z = signal.lfilter_zi(*low_filter_params)
+enable_lowpass = False
+
+# highpass filter
+high_pass_min = 60
+high_pass_max = 5000
+high_filter_params_list = []
+for i in range(128):
+    lp_val = (high_pass_max - high_pass_min) * (i / 127.0) + high_pass_min
+    high_filter_params_list.append(
+        signal.butter(3, lp_val, "high", fs=sampling_rate)
+    )
+high_filter_params = high_filter_params_list[64]
+high_z = signal.lfilter_zi(*high_filter_params)
+enable_highpass = False

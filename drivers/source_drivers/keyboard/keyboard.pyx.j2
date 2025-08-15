@@ -1,0 +1,83 @@
+{% set in_buf_type = in_signal["schema"]["data"]["ctype"] -%}
+
+from libc.stdint cimport {{in_buf_type}}
+
+import sshkeyboard
+
+cdef class KeyboardSourceDriver(source_driver.SourceDriver):
+    def __init__(self):
+        self.key_payload_pairs = {
+            'z': [146, 58, 0, 0],
+            'x': [176, 1, 0, 0],
+            'c': [176, 18, 0, 0],
+            'v': [176, 20, 0, 0],
+            'b': [176, 67, 0, 0],
+            'n': [176, 17, 0, 0],
+            'm': [176, 70, 0, 0],
+            ',': [176, 19, 0, 0]
+        }
+
+    cdef press(self, object key):
+        print("key: ", key, flush=True)
+
+        code_start = 80
+        keys = ["a", "w", "s", "e", "d", "f", "t", "g", "y", "h", "u", "j", "k", "o", "l", "p", ";", "'",]
+
+
+        payload = None
+
+        # stop
+        if key == '0':
+            (<{{in_buf_type}} *>self.buf)[0] = 0
+
+
+        # start
+        elif key == '1':
+            (<{{in_buf_type}} *>self.buf)[0] = 1
+        
+        elif key in keys:
+            code = code_start + keys.index(key)
+            payload = [144, code, 127, 0]
+
+        elif key in self.key_payload_pairs.keys():
+            payload = self.key_payload_pairs[key]
+            self.key_payload_pairs[key][2] = (payload[2] + 1) % 128
+
+        if payload:
+            (<{{in_buf_type}} *>self.buf)[0] = payload[0]
+            (<{{in_buf_type}} *>self.buf)[1] = payload[1]
+            (<{{in_buf_type}} *>self.buf)[2] = payload[2]
+            (<{{in_buf_type}} *>self.buf)[3] = payload[3]
+
+        sshkeyboard.stop_listening()
+
+
+    cdef release(self, object key):
+        pass
+        # print("release:", key, flush=True)
+        # code_start = 40
+        # keys = ["a", "w", "s", "e", "d", "f", "t", "g", "y", "h", "u", "j", "k", "o", "l", "p", ";", "'",]
+        
+        # if key in keys:
+        #     code = code_start + keys.index(key)
+        #     (<{{in_buf_type}} *>self.buf)[0] = 128
+        #     (<{{in_buf_type}} *>self.buf)[1] = code
+        #     (<{{in_buf_type}} *>self.buf)[2] = 127
+        #     (<{{in_buf_type}} *>self.buf)[3] = 0
+
+        # sshkeyboard.stop_listening()
+
+
+    cdef size_t run(
+        self, times_t *times, void *inBuf, size_t packetSize, object out_sigs
+    ) except *:
+        self.buf = inBuf
+        sshkeyboard.listen_keyboard(
+            on_press=self.press,
+            on_release=self.release,
+            # sequential=True
+        )
+        return 4
+
+    cdef void exit_handler(self, int exitStatus) except *:
+      pass
